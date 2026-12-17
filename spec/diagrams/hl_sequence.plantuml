@@ -1,0 +1,106 @@
+@startuml hl_sequence
+skinparam responseMessageBelowArrow true
+
+title
+  BackupAndRestoreManager
+end title
+
+' Administration
+participant "/embedYourself\n" as embed
+participant "p1ManageBackups\n" as p1ManaBu
+participant "p1LoadEsAddresses\n" as p1LEA
+participant "p1LoadParameters\n" as p1LP
+participant "p1ResolveEsAddress\n" as p1REA
+participant "p1CreateDomainController\nFromStartupDS" as p1CDCFS
+participant "p1Pulser\n" as p1Puls
+
+' Interpretation
+
+' Validation
+participant "p1ValidationManager\n" as p1ValMan
+
+' Measurement
+participant "p1MeasureDomain\n" as p1MeaDom
+
+participant "p1TrimHistoricalErrorList\n" as p1TrimErrors
+
+embed -> p1ManaBu
+activate p1ManaBu
+
+  p1ManaBu -> p1LEA
+  activate p1LEA
+    note over p1LEA
+      Makes ElasticSearch
+      addresses available
+      in DomainController
+    end note
+
+    p1LEA -> p1LP
+    activate p1LP
+      note over p1LP
+        Loads parameters
+        from configFile
+      end note
+    p1LEA <-- p1LP
+    deactivate p1LP
+
+    p1LEA -> p1REA
+    activate p1REA
+      note over p1REA
+        Resolves
+        ES address
+      end note
+    p1LEA <-- p1REA
+    deactivate p1REA
+
+  p1ManaBu <-- p1LEA
+  deactivate p1LEA
+
+  p1ManaBu -> p1CDCFS
+  activate p1CDCFS
+    note over p1CDCFS
+      Populates DomainController
+      from ElasticSearch
+    end note
+
+    p1CDCFS -> p1LP
+    activate p1LP
+      note over p1LP
+        Loads parameters
+        from configFile
+      end note
+    p1CDCFS <-- p1LP
+    deactivate p1LP
+
+  p1ManaBu <-- p1CDCFS
+  deactivate p1CDCFS
+
+  p1ManaBu -> p1Puls
+  activate p1Puls
+    note over p1Puls
+      Cyclically
+      invokes
+      functions
+    end note
+
+      p1Puls -> p1MeaDom
+      activate p1MeaDom
+        note over p1MeaDom
+          Updates
+          OperationalDS
+        end note
+
+      p1Puls <-- p1MeaDom
+      deactivate p1MeaDom
+
+      p1Puls -> p1TrimErrors
+      activate p1TrimErrors
+        note over p1TrimErrors
+          Deletes the oldest
+          entries from list of
+          historical errors
+        end note
+      p1Puls <-- p1TrimErrors
+      deactivate p1TrimErrors
+
+@enduml

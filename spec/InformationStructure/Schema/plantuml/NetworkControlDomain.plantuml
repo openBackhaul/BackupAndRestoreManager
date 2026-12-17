@@ -1,0 +1,44 @@
+@startuml NetworkControlDomain
+hide empty methods
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+
+class NetworkControlDomain {
+  storage : StorageType
+  lastMeasurementTime : String
+}
+  enum StorageType {
+    candidate
+    startup
+    running
+    operational
+  }
+  StorageType -[hidden]left- NetworkControlDomain
+  NetworkControlDomain .right. StorageType
+
+class Server {
+  label : String
+  userName : String
+  password : String
+  sshKey : String
+}
+
+class BackupFile {
+  fileName : String
+  path : String
+  date : String
+  trigger : TriggerType
+}
+  enum TriggerType {
+    cycle
+    external
+  }
+  TriggerType -[hidden]up- BackupFile
+  BackupFile .down. TriggerType
+
+
+NetworkControlDomain "1" *--> "*" Server : server
+NetworkControlDomain "1" *--> "*" BackupFile : backupFile
+BackupFile "*" o-> "1" Server : server
+
+@enduml
